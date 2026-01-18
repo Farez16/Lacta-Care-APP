@@ -21,6 +21,8 @@ data class DoctorHomeUiState(
     val isRefreshing: Boolean = false,
     val estadisticas: DoctorEstadisticasDto? = null,
     val nombreDoctor: String = "",
+    val primerNombre: String? = null,
+    val primerApellido: String? = null,
     val imagenDoctor: String? = null,
     val error: String? = null,
     val fechaHoy: String = LocalDate.now().toString()
@@ -51,8 +53,10 @@ class DoctorHomeViewModel @Inject constructor(
                 if (result.isSuccess) {
                     val empleado = result.getOrNull()
                     _uiState.value = _uiState.value.copy(
-                        nombreDoctor = "${empleado?.primerNombre ?: ""} ${empleado?.primerApellido ?: ""}".trim()
-                        // TODO: Agregar imagenDoctor cuando esté disponible en el DTO
+                        nombreDoctor = "${empleado?.primerNombre ?: ""} ${empleado?.primerApellido ?: ""}".trim(),
+                        primerNombre = empleado?.primerNombre,
+                        primerApellido = empleado?.primerApellido,
+                        imagenDoctor = empleado?.perfilEmpleadoImg  // ✅ FIX: Cargar imagen de perfil
                     )
                     // Guardar salaId si no existe
                     if (empleado?.salaLactanciaId != null) {

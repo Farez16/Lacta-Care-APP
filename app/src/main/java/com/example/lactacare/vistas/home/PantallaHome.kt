@@ -43,6 +43,9 @@ import kotlinx.coroutines.runBlocking  // ✅ AGREGAR ESTA LÍNEA
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.lactacare.vistas.paciente.reserva.PantallaSeleccionarFechaHora
+import com.example.lactacare.vistas.components.HeaderSaludoUnificado
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AdminPanelSettings
 @Composable
 fun PantallaHome(
     rolUsuario: RolUsuario,
@@ -359,10 +362,15 @@ fun PantallaHome(
                                         }
                                     }
 
-                                    TopBarHome(
-                                        saludo = uiState.nombreUsuario,
-                                        colorIcono = colorPrincipal,
-                                        onMenuClick = { scope.launch { drawerState.open() } }
+                                    // Header unificado para Admin
+                                    HeaderSaludoUnificado(
+                                        primerNombre = uiState.primerNombre,
+                                        primerApellido = uiState.primerApellido,
+                                        fotoPerfil = uiState.imagenPerfil,
+                                        colorRol = colorPrincipal,
+                                        iconoRolPorDefecto = Icons.Default.AdminPanelSettings,
+                                        onRefresh = { viewModel.cargarDatos() },
+                                        isRefreshing = uiState.isLoading
                                     )
 
                                     if (uiState.isLoading) {

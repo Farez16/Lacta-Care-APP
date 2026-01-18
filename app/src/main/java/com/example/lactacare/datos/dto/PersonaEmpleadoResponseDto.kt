@@ -8,6 +8,7 @@ data class PersonaEmpleadoResponseDto(
     @SerializedName("primerNombre") val primerNombre: String,
     @SerializedName("primerApellido") val primerApellido: String,
     @SerializedName("correo") val correo: String,
+    @SerializedName("perfilEmpleadoImg") val perfilEmpleadoImg: String?,  // ✅ Imagen de perfil
     @SerializedName("rol") val rol: RolDto?,
     @SerializedName("salaLactanciaId") val salaLactanciaId: Int?
 )

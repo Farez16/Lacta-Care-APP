@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lactacare.datos.local.SessionManager
 import com.example.lactacare.datos.repository.AdminRepository
+import com.example.lactacare.dominio.repository.AuthRepository
 import com.example.lactacare.dominio.model.DashboardAdminStats
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +18,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 // Estado de la UI
 data class HomeUiState(
     val nombreUsuario: String = "Cargando...",
+    val primerNombre: String? = null,
+    val primerApellido: String? = null,
+    val imagenPerfil: String? = null,
     val userId: Long? = null,
     val isLoading: Boolean = false,
     // Campo nuevo para filtro seleccionado
@@ -29,6 +33,7 @@ data class HomeUiState(
 class HomeViewModel @Inject constructor(
     private val sessionManager: SessionManager,
     private val adminRepository: com.example.lactacare.datos.repository.AdminRepository,
+    private val authRepository: AuthRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -70,7 +75,7 @@ class HomeViewModel @Inject constructor(
         cargarDatos()
     }
 
-    private fun cargarDatos() {
+    fun cargarDatos() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
 
@@ -82,6 +87,17 @@ class HomeViewModel @Inject constructor(
 
             // 2. Lógica según el Rol
             if (rol == "ADMINISTRADOR") {
+                // Cargar perfil completo del backend
+                val profileResult = authRepository.getUserProfile()
+                if (profileResult.isSuccess) {
+                    val profile = profileResult.getOrNull()
+                    _uiState.value = _uiState.value.copy(
+                        primerNombre = profile?.primerNombre,
+                        primerApellido = profile?.apellido,
+                        imagenPerfil = profile?.imagen
+                    )
+                }
+                
                 // Si es Admin, pedimos las estadísticas a la API
                 val stats = adminRepository.obtenerEstadisticas("Mes") // Default
                 _uiState.value = _uiState.value.copy(

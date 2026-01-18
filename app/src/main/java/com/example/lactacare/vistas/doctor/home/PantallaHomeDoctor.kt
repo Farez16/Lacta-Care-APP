@@ -22,7 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.lactacare.vistas.theme.DoctorPrimary
-import java.time.LocalTime
+import com.example.lactacare.vistas.components.HeaderSaludoUnificado
+import androidx.compose.material.icons.filled.MedicalServices
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,10 +48,13 @@ fun PantallaHomeDoctor(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Header dinámico
-            HeaderDoctor(
-                nombreDoctor = uiState.nombreDoctor,
-                imagenDoctor = uiState.imagenDoctor,
+            // Header dinámico unificado
+            HeaderSaludoUnificado(
+                primerNombre = uiState.primerNombre,
+                primerApellido = uiState.primerApellido,
+                fotoPerfil = uiState.imagenDoctor,
+                colorRol = DoctorPrimary,
+                iconoRolPorDefecto = Icons.Default.MedicalServices,
                 onRefresh = { viewModel.cargarEstadisticas(isRefresh = true) },
                 isRefreshing = uiState.isRefreshing
             )
@@ -101,91 +105,6 @@ fun PantallaHomeDoctor(
 }
 
 @Composable
-fun HeaderDoctor(
-    nombreDoctor: String,
-    imagenDoctor: String?,
-    onRefresh: () -> Unit,
-    isRefreshing: Boolean
-) {
-    val saludo = obtenerSaludo()
-    
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = DoctorPrimary
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                // Imagen del doctor o ícono por defecto
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.3f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "Doctor",
-                        modifier = Modifier.size(32.dp),
-                        tint = Color.White
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column {
-                    Text(
-                        text = saludo,
-                        fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
-                    Text(
-                        text = nombreDoctor.ifEmpty { "Doctor" },
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-            }
-
-            // Botón de refresh
-            IconButton(
-                onClick = onRefresh,
-                enabled = !isRefreshing
-            ) {
-                if (isRefreshing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = Color.White,
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Actualizar",
-                        tint = Color.White
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun EstadisticasSection(
     estadisticas: com.example.lactacare.datos.dto.DoctorEstadisticasDto,
     onClickAtenciones: () -> Unit,
@@ -197,14 +116,14 @@ fun EstadisticasSection(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
     ) {
+        // SECCIÓN 1: Actividad de Hoy
         Text(
-            text = "Resumen del Día",
+            text = "Actividad de Hoy",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
-        // Primera fila: Citas Hoy y Pendientes
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -226,9 +145,16 @@ fun EstadisticasSection(
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Segunda fila: Atenciones y Solicitudes
+        // SECCIÓN 2: Gestión de Atenciones
+        Text(
+            text = "Gestión de Atenciones",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -252,22 +178,20 @@ fun EstadisticasSection(
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Tercera fila: Card de Reportes (centrado)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            CardEstadistica(
-                titulo = "Reportes",
-                valor = "Ver",
-                icono = Icons.Default.Assessment,
-                color = Color(0xFF1976D2),
-                modifier = Modifier.width(170.dp),
-                onClick = onClickReportes
-            )
-        }
+        // SECCIÓN 3: Análisis y Reportes (DESTACADO)
+        Text(
+            text = "Análisis y Reportes",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+
+        CardReportesDestacado(
+            onClick = onClickReportes,
+            modifier = Modifier.fillMaxWidth().height(160.dp)
+        )
     }
 }
 
@@ -339,14 +263,5 @@ fun CardEstadistica(
                 color = color
             )
         }
-    }
-}
-
-fun obtenerSaludo(): String {
-    val hora = LocalTime.now().hour
-    return when {
-        hora < 12 -> "Buenos días"
-        hora < 18 -> "Buenas tardes"
-        else -> "Buenas noches"
     }
 }

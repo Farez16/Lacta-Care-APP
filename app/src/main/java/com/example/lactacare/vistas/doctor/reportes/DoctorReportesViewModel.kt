@@ -25,6 +25,7 @@ data class DoctorReporteUiState(
     val isExportingPdf: Boolean = false,
     val estadisticas: EstadisticasDoctorDto? = null,
     val filtroFecha: FiltroFecha = FiltroFecha.Semana,
+    val tipoGrafico: TipoGraficoDoctor = TipoGraficoDoctor.Barras,
     val error: String? = null
 )
 
@@ -39,6 +40,13 @@ enum class FiltroFecha {
         Semana -> "Última Semana"
         Mes -> "Último Mes"
     }
+}
+
+/**
+ * Tipos de gráficos disponibles
+ */
+enum class TipoGraficoDoctor {
+    Barras, Pastel, Lineas
 }
 
 /**
@@ -110,6 +118,13 @@ class DoctorReportesViewModel @Inject constructor(
     fun setFiltroFecha(filtro: FiltroFecha, idDoctor: Int) {
         _uiState.value = _uiState.value.copy(filtroFecha = filtro)
         cargarEstadisticas(idDoctor)
+    }
+
+    /**
+     * Cambia el tipo de gráfico
+     */
+    fun setTipoGrafico(tipo: TipoGraficoDoctor) {
+        _uiState.value = _uiState.value.copy(tipoGrafico = tipo)
     }
 
     /**

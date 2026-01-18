@@ -32,7 +32,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
-import java.time.LocalTime
+import com.example.lactacare.vistas.components.HeaderSaludoUnificado
+import androidx.compose.material.icons.filled.Face
 
 @Composable
 fun PantallaHomePaciente(
@@ -73,6 +74,8 @@ fun PantallaHomePaciente(
             DashboardPacienteContent(
                 modifier = Modifier.padding(padding),
                 nombreCompleto = uiState.nombreCompleto,
+                primerNombre = uiState.primerNombre,
+                primerApellido = uiState.primerApellido,
                 fotoPerfil = uiState.fotoPerfil,
                 proximaCita = uiState.proximaCita,
                 nombreBebe = uiState.nombreBebe,
@@ -99,6 +102,8 @@ fun PantallaHomePaciente(
 fun DashboardPacienteContent(
     modifier: Modifier = Modifier,
     nombreCompleto: String?,
+    primerNombre: String?,
+    primerApellido: String?,
     fotoPerfil: String?,
     proximaCita: ReservaPacienteDto?,
     nombreBebe: String?,
@@ -133,11 +138,16 @@ fun DashboardPacienteContent(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
 
-            // HEADER SALUDO DINÁMICO
+            // HEADER SALUDO DINÁMICO UNIFICADO
             item {
-                HeaderSaludo(
-                    nombreCompleto = nombreCompleto,
-                    fotoPerfil = fotoPerfil
+                HeaderSaludoUnificado(
+                    primerNombre = primerNombre,
+                    primerApellido = primerApellido,
+                    fotoPerfil = fotoPerfil,
+                    colorRol = MomPrimary,
+                    iconoRolPorDefecto = Icons.Default.Face,
+                    onRefresh = onRefresh,
+                    isRefreshing = isLoading
                 )
             }
 
@@ -451,64 +461,3 @@ fun DialogoDetalleTip(
     }
 }
 
-@Composable
-fun HeaderSaludo(
-    nombreCompleto: String?,
-    fotoPerfil: String?
-) {
-    val saludo = when (LocalTime.now().hour) {
-        in 0..11 -> "Buenos días"
-        in 12..18 -> "Buenas tardes"
-        else -> "Buenas noches"
-    }
-    
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Foto de perfil o ícono por defecto
-        if (fotoPerfil != null) {
-            AsyncImage(
-                model = fotoPerfil,
-                contentDescription = "Foto de perfil",
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(Color.LightGray),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            // Ícono por defecto cuando no hay foto
-            Icon(
-                imageVector = Icons.Default.Face,
-                contentDescription = "Foto de perfil",
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(MomPrimary.copy(alpha = 0.1f))
-                    .padding(8.dp),
-                tint = MomPrimary
-            )
-        }
-        
-        Spacer(modifier = Modifier.width(16.dp))
-        
-        // Saludo y nombre
-        Column {
-            Text(
-                text = saludo,
-                fontSize = 14.sp,
-                color = DashboardTextLight,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = nombreCompleto ?: "Paciente",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = DashboardTextDark
-            )
-        }
-    }
-}

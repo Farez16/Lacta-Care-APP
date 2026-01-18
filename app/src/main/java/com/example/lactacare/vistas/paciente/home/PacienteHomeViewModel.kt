@@ -18,6 +18,8 @@ import javax.inject.Inject
 data class PatientHomeUiState(
     val isLoading: Boolean = false,
     val nombreCompleto: String? = null,
+    val primerNombre: String? = null,
+    val primerApellido: String? = null,
     val fotoPerfil: String? = null,
     val proximaCita: ReservaPacienteDto? = null,
     val nombreBebe: String? = null,
@@ -54,9 +56,23 @@ class PatientHomeViewModel @Inject constructor(
                     val perfilResponse = apiService.obtenerPerfilPaciente(idPaciente)
                     if (perfilResponse.isSuccessful && perfilResponse.body() != null) {
                         val perfil = perfilResponse.body()!!
-                        // Solo primer nombre + primer apellido
-                        nombreCompleto = "${perfil.primerNombre} ${perfil.primerApellido}"
+                        // Guardar campos separados para el header
+                        val primerNombre = perfil.primerNombre
+                        val primerApellido = perfil.primerApellido
+                        // Nombre completo para otros usos
+                        nombreCompleto = buildString {
+                            append(perfil.primerNombre)
+                            if (!perfil.segundoNombre.isNullOrBlank()) append(" ${perfil.segundoNombre}")
+                            append(" ${perfil.primerApellido}")
+                            if (!perfil.segundoApellido.isNullOrBlank()) append(" ${perfil.segundoApellido}")
+                        }
                         fotoPerfil = perfil.imagenPerfil
+                        
+                        _uiState.value = _uiState.value.copy(
+                            primerNombre = primerNombre,
+                            primerApellido = primerApellido,
+                            fotoPerfil = perfil.imagenPerfil  // ✅ FIX: Actualizar imagen inmediatamente
+                        )
                     }
                 } catch (e: Exception) {
                     // Si falla, continuar sin nombre/foto

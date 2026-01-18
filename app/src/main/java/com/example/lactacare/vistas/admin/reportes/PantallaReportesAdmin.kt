@@ -1,5 +1,6 @@
 package com.example.lactacare.vistas.admin.reportes
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,9 +22,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.lactacare.util.PdfService
 import com.example.lactacare.vistas.theme.*
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,7 +36,34 @@ fun PantallaReportesAdmin(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val activity = context as? Activity
     val scrollState = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    // Escuchar eventos de PDF
+    LaunchedEffect(Unit) {
+        viewModel.pdfEvent.collect { event ->
+            when (event) {
+                is com.example.lactacare.vistas.doctor.reportes.PdfEvent.Success -> {
+                    val result = snackbarHostState.showSnackbar(
+                        message = "✓ PDF guardado en ${event.ruta}",
+                        actionLabel = "Abrir",
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed && activity != null) {
+                        viewModel.abrirPdf(event.uri, activity)
+                    }
+                }
+                is com.example.lactacare.vistas.doctor.reportes.PdfEvent.Error -> {
+                    snackbarHostState.showSnackbar(
+                        message = "✗ ${event.message}",
+                        duration = SnackbarDuration.Short
+                    )
+                }
+            }
+        }
+    }
 
     // DatePicker State
     var showDateRangePicker by remember { mutableStateOf(false) }
@@ -77,26 +107,66 @@ fun PantallaReportesAdmin(
     }
 
     PantallaPremiumAdmin(
-        titulo = "Reportes y Estadí­sticas",
+        titulo = "Reportes y Estadísticas",
         onVolver = onVolver,
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = if (data.visuals.message.startsWith("✓")) 
+                        Color(0xFF4CAF50) else Color(0xFFEF5350),
+                    contentColor = Color.White,
+                    actionColor = Color.White
+                )
+            }
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                text = { Text("Exportar PDF", color = Color.White) }, // White text on Olive
-                icon = { Icon(Icons.Default.PictureAsPdf, null, tint = Color.White) }, // White icon
-                onClick = {
-                    val pdfService = PdfService(context)
-                    val resultado = pdfService.generarReporte(
-                        uiState.stats, 
-                        uiState.filtroTipoReporte.name, 
-                        uiState.tipoGrafico.name
-                    )
-                    if (resultado.isSuccess) {
-                        Toast.makeText(context, "PDF guardado en Descargas", Toast.LENGTH_LONG).show()
+                text = { Text("Exportar PDF", color = Color.White) },
+                icon = { 
+                    if (uiState.isExportingPdf) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
                     } else {
-                        Toast.makeText(context, "Error: ${resultado.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
+                        Icon(Icons.Default.PictureAsPdf, null, tint = Color.White)
                     }
                 },
-                containerColor = OliveAdmin, // Olive FAB
+                onClick = {
+                    scope.launch {
+                        viewModel.setExportingPdf(true)
+                        try {
+                            val pdfService = PdfService(context)
+                            val resultado = pdfService.generarReporte(
+                                uiState.stats, 
+                                uiState.filtroTipoReporte.name, 
+                                uiState.tipoGrafico.name
+                            )
+                            if (resultado.isSuccess) {
+                                val file = resultado.getOrNull()!!
+                                // Convertir File a Uri seguro usando FileProvider
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                val ruta = "Descargas/${file.name}"
+                                viewModel.emitPdfSuccess(uri, ruta)
+                            } else {
+                                viewModel.emitPdfError(
+                                    resultado.exceptionOrNull()?.message ?: "Error al generar PDF"
+                                )
+                            }
+                        } catch (e: Exception) {
+                            viewModel.emitPdfError(e.message ?: "Error inesperado")
+                        } finally {
+                            viewModel.setExportingPdf(false)
+                        }
+                    }
+                },
+                containerColor = OliveAdmin,
                 modifier = Modifier.padding(bottom = 16.dp),
                 shape = RoundedCornerShape(16.dp)
             )

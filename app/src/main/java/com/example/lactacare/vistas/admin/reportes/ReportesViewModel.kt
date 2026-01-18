@@ -1,14 +1,19 @@
 package com.example.lactacare.vistas.admin.reportes
 
+import android.app.Activity
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lactacare.datos.repository.AdminRepository
 import com.example.lactacare.datos.repository.InstitucionRepository
 import com.example.lactacare.dominio.model.DashboardAdminStats
 import com.example.lactacare.dominio.model.Institucion
+import com.example.lactacare.vistas.doctor.reportes.PdfEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -16,6 +21,7 @@ import javax.inject.Inject
 
 data class ReporteUiState(
     val isLoading: Boolean = false,
+    val isExportingPdf: Boolean = false,
     val stats: DashboardAdminStats? = null,
     val instituciones: List<Institucion> = emptyList(),
     val filtroFecha: FiltroFecha = FiltroFecha.Mes,
@@ -36,11 +42,15 @@ enum class TipoGrafico { Barras, Pastel, Lineas }
 @HiltViewModel
 class ReportesViewModel @Inject constructor(
     private val adminRepository: AdminRepository,
-    private val institucionRepository: InstitucionRepository
+    private val institucionRepository: InstitucionRepository,
+    private val pdfService: com.example.lactacare.servicios.PdfService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReporteUiState())
     val uiState: StateFlow<ReporteUiState> = _uiState.asStateFlow()
+    
+    private val _pdfEvent = MutableSharedFlow<PdfEvent>()
+    val pdfEvent = _pdfEvent.asSharedFlow()
     
     // Datos crudos en memoria para filtrado cliente
     private var rawData: com.example.lactacare.datos.repository.ReporteDataRaw? = null
@@ -99,6 +109,34 @@ class ReportesViewModel @Inject constructor(
 
     fun setTipoGrafico(tipo: TipoGrafico) {
         _uiState.value = _uiState.value.copy(tipoGrafico = tipo)
+    }
+
+    /**
+     * Notifica que se está exportando PDF (el proceso real ocurre en UI)
+     */
+    fun setExportingPdf(isExporting: Boolean) {
+        _uiState.value = _uiState.value.copy(isExportingPdf = isExporting)
+    }
+
+    /**
+     * Emite evento de éxito de PDF
+     */
+    suspend fun emitPdfSuccess(uri: Uri, ruta: String) {
+        _pdfEvent.emit(PdfEvent.Success(uri, ruta))
+    }
+
+    /**
+     * Emite evento de error de PDF
+     */
+    suspend fun emitPdfError(message: String) {
+        _pdfEvent.emit(PdfEvent.Error(message))
+    }
+
+    /**
+     * Abre el PDF con una aplicación externa
+     */
+    fun abrirPdf(uri: Uri, activity: Activity) {
+        pdfService.abrirPdf(uri, activity)
     }
 
     // Helpers de Fecha (Robustos)

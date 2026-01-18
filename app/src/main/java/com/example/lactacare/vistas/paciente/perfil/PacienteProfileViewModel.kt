@@ -1,5 +1,6 @@
 package com.example.lactacare.vistas.paciente.perfil
 
+import kotlinx.coroutines.delay
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lactacare.datos.dto.ActualizarPerfilRequest
@@ -12,7 +13,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 data class PatientProfileUiState(
     val id: Long = 0,
     val cedula: String = "",
@@ -175,11 +179,14 @@ class PatientProfileViewModel @Inject constructor(
             try {
                 val nombreFormateado = formatearNombre(nombre)
                 
+                // Comprimir imagen si existe
+                val imagenComprimida = imagenBase64?.let { comprimirImagen(it) }
+                
                 val request = ActualizarPerfilRequest(
                     primerNombre = nombreFormateado,
                     segundoNombre = _uiState.value.segundoNombre,
                     telefono = telefono.trim().ifBlank { null },
-                    imagenPerfil = imagenBase64
+                    imagenPerfil = imagenComprimida
                 )
                 
                 val response = apiService.actualizarPerfilPaciente(
@@ -196,6 +203,8 @@ class PatientProfileViewModel @Inject constructor(
                             telefonoError = null
                         )
                     }
+                    // Esperar un momento para asegurar que la imagen se guarde completamente
+                    delay(500)
                     cargarPerfil()
                 } else {
                     _uiState.update {
@@ -215,6 +224,47 @@ class PatientProfileViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Comprime una imagen Base64 para reducir su tamaño
+     * - Redimensiona a máximo 200x200px (ajustado para BD)
+     * - Comprime a JPEG 50% (ajustado para BD)
+     */
+    private fun comprimirImagen(base64: String): String {
+        return try {
+            val imageBytes = Base64.decode(base64, Base64.DEFAULT)
+            val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+            // Redimensionar a tamaño óptimo (400x400)
+        val maxWidth = 400
+        val maxHeight = 400
+
+            val scaledBitmap = if (bitmap.width > maxWidth || bitmap.height > maxHeight) {
+                val scale = minOf(
+                    maxWidth.toFloat() / bitmap.width,
+                    maxHeight.toFloat() / bitmap.height
+                )
+                Bitmap.createScaledBitmap(
+                    bitmap,
+                    (bitmap.width * scale).toInt(),
+                    (bitmap.height * scale).toInt(),
+                    true
+                )
+            } else bitmap
+
+            // Comprimir a JPEG 70% (mejor calidad)
+        val outputStream = ByteArrayOutputStream()
+        scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
+            val compressedBytes = outputStream.toByteArray()
+
+            // Convertir de vuelta a Base64
+            Base64.encodeToString(compressedBytes, Base64.NO_WRAP)
+        } catch (e: Exception) {
+            // Si falla la compresión, retornar la imagen original
+            base64
+        }
+    }
+
 
     fun clearMessages() {
         _uiState.update { it.copy(error = null, successMessage = null) }

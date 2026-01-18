@@ -8,7 +8,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.lactacare.vistas.doctor.reportes.TipoGraficoDoctor
 import com.example.lactacare.vistas.theme.DoctorPrimary
 import com.example.lactacare.vistas.theme.TextoOscuroClean
 
@@ -75,27 +79,6 @@ fun PantallaReportesDoctor(
                         Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
                 },
-                actions = {
-                    // Botón de exportar PDF
-                    IconButton(
-                        onClick = { viewModel.exportarPdf("Dr. Usuario") }, // TODO: Obtener nombre real
-                        enabled = !uiState.isExportingPdf && uiState.estadisticas != null
-                    ) {
-                        if (uiState.isExportingPdf) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.White
-                            )
-                        } else {
-                            Icon(
-                                Icons.Default.PictureAsPdf,
-                                contentDescription = "Exportar PDF",
-                                tint = if (uiState.estadisticas != null) Color.White else Color.Gray
-                            )
-                        }
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = DoctorPrimary)
             )
         },
@@ -109,6 +92,30 @@ fun PantallaReportesDoctor(
                     actionColor = Color.White
                 )
             }
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                text = { Text("Exportar PDF", color = Color.White) },
+                icon = {
+                    if (uiState.isExportingPdf) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.PictureAsPdf,
+                            contentDescription = "Exportar PDF",
+                            tint = Color.White
+                        )
+                    }
+                },
+                onClick = { viewModel.exportarPdf("Dr. Usuario") }, // TODO: Obtener nombre real
+                containerColor = DoctorPrimary,
+                modifier = Modifier.padding(bottom = 16.dp),
+                shape = RoundedCornerShape(16.dp)
+            )
         },
         content = { padding ->
             Column(
@@ -210,6 +217,106 @@ fun PantallaReportesDoctor(
                                 value = "${stats.tasaCumplimiento.toInt()}%",
                                 icon = Icons.Outlined.CheckCircle,
                                 color = Color(0xFF26A69A)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // ==========================================
+                    // SECCIÓN: VISUALIZACIÓN DE GRÁFICOS
+                    // ==========================================
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                "Visualización",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = TextoOscuroClean,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(Modifier.height(16.dp))
+
+                            // Selector de tipo de gráfico
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFFF5F5F5), RoundedCornerShape(12.dp))
+                                    .padding(4.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                TabPildoraIconoDoctor(
+                                    Icons.Default.BarChart,
+                                    uiState.tipoGrafico == TipoGraficoDoctor.Barras,
+                                    { viewModel.setTipoGrafico(TipoGraficoDoctor.Barras) },
+                                    Modifier.weight(1f)
+                                )
+                                TabPildoraIconoDoctor(
+                                    Icons.Default.PieChart,
+                                    uiState.tipoGrafico == TipoGraficoDoctor.Pastel,
+                                    { viewModel.setTipoGrafico(TipoGraficoDoctor.Pastel) },
+                                    Modifier.weight(1f)
+                                )
+                                TabPildoraIconoDoctor(
+                                    Icons.Default.ShowChart,
+                                    uiState.tipoGrafico == TipoGraficoDoctor.Lineas,
+                                    { viewModel.setTipoGrafico(TipoGraficoDoctor.Lineas) },
+                                    Modifier.weight(1f)
+                                )
+                            }
+
+                            Spacer(Modifier.height(24.dp))
+
+                            // Gráfico
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxWidth().height(250.dp)
+                            ) {
+                                // Preparar datos según el tipo de visualización
+                                // Opción 1: Métricas principales
+                                val chartData = listOf(
+                                    "Atenciones" to stats.totalAtenciones.toFloat(),
+                                    "Pacientes" to stats.totalPacientes.toFloat(),
+                                    "Contenedores" to stats.totalContenedores.toFloat()
+                                )
+
+                                val pieColors = listOf(
+                                    DoctorPrimary,
+                                    Color(0xFF42A5F5),
+                                    Color(0xFFFFB74D)
+                                )
+
+                                when (uiState.tipoGrafico) {
+                                    TipoGraficoDoctor.Barras -> com.example.lactacare.vistas.admin.reportes.SimpleBarChart(
+                                        data = chartData,
+                                        color = DoctorPrimary,
+                                        modifier = Modifier.fillMaxSize().padding(8.dp)
+                                    )
+                                    TipoGraficoDoctor.Pastel -> com.example.lactacare.vistas.admin.reportes.SimplePieChart(
+                                        data = chartData,
+                                        colors = pieColors,
+                                        modifier = Modifier.fillMaxSize().padding(32.dp)
+                                    )
+                                    TipoGraficoDoctor.Lineas -> com.example.lactacare.vistas.admin.reportes.SimpleLineChart(
+                                        data = chartData,
+                                        color = DoctorPrimary,
+                                        modifier = Modifier.fillMaxSize().padding(8.dp)
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = "Mostrando métricas principales del periodo ${uiState.filtroFecha.toDisplayString()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(top = 8.dp)
                             )
                         }
                     }
@@ -377,6 +484,31 @@ fun StatCardDoc(
             Spacer(Modifier.height(8.dp))
             Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextoOscuroClean)
             Text(title, fontSize = 12.sp, color = Color.Gray)
+        }
+    }
+}
+
+@Composable
+fun TabPildoraIconoDoctor(
+    icono: ImageVector,
+    seleccionado: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (seleccionado) Color.White else Color.Transparent,
+        shadowElevation = if(seleccionado) 2.dp else 0.dp,
+        modifier = modifier.height(36.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                icono, 
+                null, 
+                tint = if(seleccionado) DoctorPrimary else Color.Gray, 
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
