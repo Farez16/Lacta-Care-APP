@@ -2,7 +2,7 @@
 
 LactaCare gestiona los lactarios (salas de lactancia) de una institución desde el teléfono: la madre reserva un cubículo, el personal de salud registra la extracción y guarda cada contenedor de leche en un refrigerador, y el administrador gestiona instituciones, lactarios, personal y reportes. Incluye un asistente con IA que responde preguntas sobre lactancia.
 
-Proyecto académico de la materia **Desarrollo de Aplicaciones Móviles (M4A)** del Instituto Superior Tecnológico del Azuay, desarrollado de diciembre de 2025 a enero de 2026 por un equipo de 8 personas: 2 en la app móvil, 3 en el frontend web y 3 en el backend. Este repositorio contiene la app móvil.
+Proyecto académico de la materia **Desarrollo de Aplicaciones Móviles (M4A)** del Instituto Superior Tecnológico del Azuay, desarrollado de diciembre de 2025 a enero de 2026 por un equipo de 8 personas: 2 en la app móvil, 3 en el frontend web y 3 en el backend. Este repositorio contiene la app móvil; el backend está en [LactaCare-Backend](https://github.com/Farez16/LactaCare-Backend).
 
 ## Capturas
 
@@ -42,7 +42,7 @@ flowchart LR
 
 - MVVM por capas: `vistas` (UI y ViewModels), `dominio` (modelos e interfaces de repositorio) y `datos` (DTOs, repositorios, Retrofit y sesión).
 - Inyección de dependencias con Hilt.
-- La app se conecta a un backend en Spring Boot del mismo proyecto (69 endpoints REST), que se publicará aparte. El token JWT se envía en cada petición con un interceptor.
+- La app se conecta al backend en Spring Boot del mismo proyecto, publicado en [LactaCare-Backend](https://github.com/Farez16/LactaCare-Backend). Usa 69 de sus endpoints REST. El token JWT se envía en cada petición con un interceptor.
 - Los reportes en PDF se generan en el propio dispositivo.
 
 ## Stack
@@ -73,7 +73,7 @@ flowchart LR
    ```
 
 3. Opcional: para Firebase/Google, copia `app/google-services.example.json` a `app/google-services.json` con los datos de tu proyecto. Sin ese archivo la app compila igual.
-4. Ejecuta en un emulador o dispositivo con Android 8.0 (API 26) o superior. Para pasar del inicio de sesión hace falta el backend corriendo en `BACKEND_URL`.
+4. Ejecuta en un emulador o dispositivo con Android 8.0 (API 26) o superior. Para pasar del inicio de sesión hace falta el backend corriendo en `BACKEND_URL`: sigue las instrucciones de [LactaCare-Backend](https://github.com/Farez16/LactaCare-Backend), que incluyen MySQL en Docker y usuarios de ejemplo para los tres roles.
 
 ```bash
 ./gradlew assembleDebug
@@ -87,7 +87,7 @@ Fui **Scrum Master del equipo móvil** y desarrollé la app junto con un compañ
 - **Pantallas de paciente y médico:** reservas, inventario y retiro de contenedores, atención de reservas y mejoras del módulo del médico.
 - **DTOs y conexión con el backend:** mapeo de los DTOs y su integración con la API.
 
-También participé en el **backend** para integrarlo con la app (DTOs y endpoints que faltaban) y desarrollé el **asistente con IA** usando la API de Gemini, que responde con base en los documentos que carga el administrador.
+También participé en el **backend** ([LactaCare-Backend](https://github.com/Farez16/LactaCare-Backend)) para integrarlo con la app (DTOs y endpoints que faltaban) y desarrollé el **asistente con IA** usando la API de Gemini, que responde con base en los documentos que carga el administrador.
 
 ## Estado
 
