@@ -161,7 +161,7 @@ fun ItemSalaLactanciaPremium(
                 }
                 
                 // Chip de Estado
-                val esActivo = sala.estado == "Activo"
+                val esActivo = sala.estado.equals("Activo", ignoreCase = true)
                 Surface(
                     color = if (esActivo) Color(0xFFE8F5E9) else Color(0xFFFFEBEE),
                     shape = RoundedCornerShape(50)

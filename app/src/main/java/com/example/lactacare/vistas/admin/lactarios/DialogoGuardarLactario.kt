@@ -72,7 +72,7 @@ fun DialogoGuardarLactario(
     var dias by remember { mutableStateOf(lactarioEditar?.dias ?: DiasLaborablesSalaDto(lunes = true, martes = true, miercoles = true, jueves = true, viernes = true)) }
     
     // Estado
-    var esActivo by remember { mutableStateOf(lactarioEditar?.estado == "Activo" || lactarioEditar?.estado == null) }
+    var esActivo by remember { mutableStateOf(lactarioEditar?.estado.equals("Activo", ignoreCase = true) || lactarioEditar?.estado == null) }
 
     Dialog(
         onDismissRequest = onDismiss,
