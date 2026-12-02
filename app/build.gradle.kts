@@ -75,6 +75,12 @@ android {
         jvmTarget = "17"
     }
 
+    lint {
+        // El detector NullSafeMutableLiveData de lifecycle falla internamente con Kotlin 2.0
+        // (en SessionManager.kt) y rompe lintVitalAnalyzeRelease. Se desactiva solo ese detector.
+        disable += "NullSafeMutableLiveData"
+    }
+
     // El bloque kapt { ... } se ha eliminado porque ya no usamos kapt.
 }
 
