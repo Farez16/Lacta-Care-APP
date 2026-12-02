@@ -49,6 +49,8 @@ android {
         buildConfigField("String", "BACKEND_URL", "\"${configuracion("BACKEND_URL", "http://10.0.2.2:8080/")}\"")
         // ID de cliente OAuth web para el login con Google (vacío = login con Google desactivado)
         buildConfigField("String", "WEB_CLIENT_ID", "\"${configuracion("WEB_CLIENT_ID", "")}\"")
+        // Clave de Google Maps para el mapa de lactarios (vacía = el mapa no carga, el resto funciona)
+        manifestPlaceholders["MAPS_API_KEY"] = configuracion("MAPS_API_KEY", "")
     }
 
     buildFeatures {

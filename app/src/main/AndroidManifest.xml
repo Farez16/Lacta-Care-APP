@@ -38,10 +38,10 @@
             android:resource="@xml/file_paths" />
     </provider>
 
-    <!-- Google Maps API Key -->
+    <!-- Clave de Google Maps: se toma de MAPS_API_KEY en local.properties (ver app/build.gradle.kts) -->
     <meta-data
         android:name="com.google.android.geo.API_KEY"
-        android:value="YOUR_API_KEY_HERE" />
+        android:value="${MAPS_API_KEY}" />
     </application>
 
 </manifest>
