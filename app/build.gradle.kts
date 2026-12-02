@@ -87,13 +87,10 @@ android {
 dependencies {
     // --- Tus dependencias existentes ---
     implementation(libs.androidx.material3)
-    implementation(libs.play.services.cast.framework)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.text)
     implementation(libs.androidx.core.i18n)
     implementation(libs.androidx.remote.creation.core)
-    implementation(libs.places)
-    implementation(libs.firebase.crashlytics.buildtools)
 
     val composeBom = platform("androidx.compose:compose-bom:2024.10.00")
     implementation(composeBom)
@@ -135,7 +132,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.6.0")
 
     // Security & Auth
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("com.google.android.gms:play-services-auth:21.0.0")
     implementation("androidx.datastore:datastore-preferences:1.0.0")
 

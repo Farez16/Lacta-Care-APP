@@ -40,7 +40,7 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState = _uiState.asStateFlow()
     
-    private val pdfService = com.example.lactacare.util.PdfService(context)
+    private val pdfService = com.example.lactacare.servicios.PdfService(context)
     
     fun generarReporte() {
          viewModelScope.launch {

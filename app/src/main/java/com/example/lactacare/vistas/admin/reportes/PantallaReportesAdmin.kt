@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.lactacare.util.PdfService
+import com.example.lactacare.servicios.PdfService
 import com.example.lactacare.vistas.theme.*
 import kotlinx.coroutines.launch
 
