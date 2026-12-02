@@ -6,9 +6,15 @@ Proyecto académico de la materia **Desarrollo de Aplicaciones Móviles (M4A)** 
 
 ## Capturas
 
-| Elección de rol | Inicio de sesión (paciente) |
-| --- | --- |
-| <img src="docs/capturas/01-eleccion-de-rol.png" width="260"> | <img src="docs/capturas/02-login-paciente.png" width="260"> |
+Capturas tomadas en el emulador con el backend en local y datos ficticios.
+
+| Elección de rol | Inicio de sesión | Paciente: inicio | Paciente: inventario |
+| --- | --- | --- | --- |
+| <img src="docs/capturas/01-eleccion-de-rol.png" width="200"> | <img src="docs/capturas/02-login-paciente.png" width="200"> | <img src="docs/capturas/03-paciente-inicio.png" width="200"> | <img src="docs/capturas/04-paciente-inventario.png" width="200"> |
+
+| Médico: inicio | Médico: reservas | Administrador: panel | Administrador: refrigeradores |
+| --- | --- | --- | --- |
+| <img src="docs/capturas/05-medico-inicio.png" width="200"> | <img src="docs/capturas/06-medico-reservas.png" width="200"> | <img src="docs/capturas/07-admin-panel.png" width="200"> | <img src="docs/capturas/08-admin-refrigeradores.png" width="200"> |
 
 ## Funciones
 
@@ -32,7 +38,7 @@ flowchart LR
 
 - MVVM por capas: `vistas` (UI y ViewModels), `dominio` (modelos e interfaces de repositorio) y `datos` (DTOs, repositorios, Retrofit y sesión).
 - Inyección de dependencias con Hilt.
-- La app se conecta a un backend en Spring Boot del mismo proyecto (69 endpoints REST). El token JWT se envía en cada petición con un interceptor.
+- La app se conecta a un backend en Spring Boot del mismo proyecto (69 endpoints REST), que se publicará aparte. El token JWT se envía en cada petición con un interceptor.
 - Los reportes en PDF se generan en el propio dispositivo.
 
 ## Stack
