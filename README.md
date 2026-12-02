@@ -8,13 +8,17 @@ Proyecto académico de la materia **Desarrollo de Aplicaciones Móviles (M4A)** 
 
 Capturas tomadas en el emulador con el backend en local y datos ficticios.
 
-| Elección de rol | Inicio de sesión | Paciente: inicio | Paciente: inventario |
-| --- | --- | --- | --- |
-| <img src="docs/capturas/01-eleccion-de-rol.png" width="200"> | <img src="docs/capturas/02-login-paciente.png" width="200"> | <img src="docs/capturas/03-paciente-inicio.png" width="200"> | <img src="docs/capturas/04-paciente-inventario.png" width="200"> |
+| Elección de rol | Inicio de sesión | Paciente: inicio |
+| --- | --- | --- |
+| <img src="docs/capturas/01-eleccion-de-rol.png" width="220"> | <img src="docs/capturas/02-login-paciente.png" width="220"> | <img src="docs/capturas/03-paciente-inicio.png" width="220"> |
 
-| Médico: inicio | Médico: reservas | Administrador: panel | Administrador: refrigeradores |
-| --- | --- | --- | --- |
-| <img src="docs/capturas/05-medico-inicio.png" width="200"> | <img src="docs/capturas/06-medico-reservas.png" width="200"> | <img src="docs/capturas/07-admin-panel.png" width="200"> | <img src="docs/capturas/08-admin-refrigeradores.png" width="200"> |
+| Paciente: inventario | Médico: inicio | Médico: reservas |
+| --- | --- | --- |
+| <img src="docs/capturas/04-paciente-inventario.png" width="220"> | <img src="docs/capturas/05-medico-inicio.png" width="220"> | <img src="docs/capturas/06-medico-reservas.png" width="220"> |
+
+| Administrador: panel | Administrador: lactarios | Administrador: refrigeradores |
+| --- | --- | --- |
+| <img src="docs/capturas/07-admin-panel.png" width="220"> | <img src="docs/capturas/09-admin-lactarios.png" width="220"> | <img src="docs/capturas/08-admin-refrigeradores.png" width="220"> |
 
 ## Funciones
 
