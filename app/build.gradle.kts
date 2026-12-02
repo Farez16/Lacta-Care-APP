@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
-    id("com.google.gms.google-services")
     id("kotlin-parcelize")
 
     // --- CAMBIO: Quitamos kapt y ponemos ksp ---
@@ -11,6 +10,12 @@ plugins {
 
     // --- HILT: Sin poner versión (la hereda del build.gradle del proyecto) ---
     id("com.google.dagger.hilt.android")
+}
+
+// google-services.json no se versiona (ver app/google-services.example.json).
+// El plugin solo se aplica si el archivo existe, para poder compilar sin él.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {
