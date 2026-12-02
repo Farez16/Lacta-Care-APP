@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -19,7 +21,7 @@ if (file("google-services.json").exists()) {
 }
 
 // Configuración local: local.properties (no se versiona), propiedad de Gradle o variable de entorno
-val propiedadesLocales = java.util.Properties().apply {
+val propiedadesLocales = Properties().apply {
     val archivo = rootProject.file("local.properties")
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
