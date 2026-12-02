@@ -56,7 +56,7 @@ interface ApiService {
     suspend fun crearHorarioEmpleado(@Body horario: com.example.lactacare.datos.dto.HorariosEmpleadoDto): Response<com.example.lactacare.datos.dto.HorariosEmpleadoDto>
 
     // --- DIAS LABORABLES ---
-    @POST("api/dias-laborables") // Asumiendo endpoint estÃ¡ndar, verificar Controller si es necesario
+    @POST("api/dias-laborables") // Asumiendo endpoint estándar, verificar Controller si es necesario
     suspend fun crearDiasLaborables(@Body dias: com.example.lactacare.datos.dto.DiasLaborablesEmpleadoDto): Response<com.example.lactacare.datos.dto.DiasLaborablesEmpleadoDto>
 
     // --- ROLES ---

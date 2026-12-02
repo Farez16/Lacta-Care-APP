@@ -227,7 +227,7 @@ fun PantallaReportesAdmin(
                     HorizontalDivider(color = Color(0xFFF0F0F0))
 
                     // C. FILTROS RELACIONALES (Institución y Estado)
-                    Text("Detalles Especí­ficos", style = MaterialTheme.typography.labelMedium, color = OliveTextSecondary)
+                    Text("Detalles Específicos", style = MaterialTheme.typography.labelMedium, color = OliveTextSecondary)
                     
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         // Dropdown Institucion

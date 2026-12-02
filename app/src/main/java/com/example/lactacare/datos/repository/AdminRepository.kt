@@ -40,7 +40,7 @@ class AdminRepository @Inject constructor(
             val pacientes = apiService.obtenerPacientes().body() ?: emptyList()
             val reservas = apiService.obtenerReservas().body() ?: emptyList()
 
-            // 2. Filtrar Reservas segÃºn Periodo (ImplementaciÃ³n Robusta)
+            // 2. Filtrar Reservas según Periodo (Implementación Robusta)
             val hoy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 java.time.LocalDate.now()
             } else {
@@ -66,7 +66,7 @@ class AdminRepository @Inject constructor(
             }
             
             val reservasFiltradas = when (periodo) {
-                "DÃ­a" -> reservas.filter { parsearFecha(it.fecha) == hoy }
+                "Día" -> reservas.filter { parsearFecha(it.fecha) == hoy }
                 "Semana" -> {
                     val inicioSemana = hoy.minusDays(hoy.dayOfWeek.value.toLong() - 1) // Lunes
                     val finSemana = inicioSemana.plusDays(6) // Domingo
@@ -85,7 +85,7 @@ class AdminRepository @Inject constructor(
             // 3. Contar citas de HOY 
             val citasHoyCount = reservas.count { parsearFecha(it.fecha) == hoy }
 
-            // 4. Crear "Fake" actividad reciente con las Ãºltimas reservas reales
+            // 4. Crear "Fake" actividad reciente con las últimas reservas reales
             val actividades = reservas.takeLast(3).map { reserva ->
                 ActividadReciente(
                     titulo = "Reserva: ${reserva.nombreSala ?: "Sala"}",
@@ -94,7 +94,7 @@ class AdminRepository @Inject constructor(
                 )
             }.reversed()
 
-            // 5. Calcular Reservas de la Ãšltima Semana (para el grÃ¡fico)
+            // 5. Calcular Reservas de la Última Semana (para el gráfico)
             val diasSemana = mutableListOf<Pair<String, Int>>()
             val dayNameFormatter = java.time.format.DateTimeFormatter.ofPattern("EEE") 
             for (i in 6 downTo 0) {
@@ -108,7 +108,7 @@ class AdminRepository @Inject constructor(
             val mesActual = hoy.monthValue
             val mesAnterior = hoy.minusMonths(1).monthValue
             val yearActual = hoy.year
-            val yearAnterior = hoy.minusMonths(1).year // Cuidado con cambio de aÃ±o
+            val yearAnterior = hoy.minusMonths(1).year // Cuidado con cambio de año
 
             val citasMesActual = reservas.count { 
                 val f = parsearFecha(it.fecha)
@@ -126,7 +126,7 @@ class AdminRepository @Inject constructor(
             val alertas = apiService.obtenerAlertas().body() ?: emptyList()
             val alertasCount = alertas.size
 
-            // 8. Obtener InstituciÃ³n
+            // 8. Obtener Institución
             val instituciones = apiService.obtenerInstituciones().body() ?: emptyList()
             val institucionPrincipal = instituciones.firstOrNull()
 
@@ -141,18 +141,18 @@ class AdminRepository @Inject constructor(
             val actividadesAlertas = alertas.takeLast(5).map { alerta ->
                 ActividadReciente(
                     titulo = "Alerta: ${alerta.tipoAlerta ?: "Sistema"}",
-                    subtitulo = "${alerta.temperaturaAlerta}Â°C - ${alerta.fechaHoraAlerta}",
+                    subtitulo = "${alerta.temperaturaAlerta}°C - ${alerta.fechaHoraAlerta}",
                     esAlerta = true
                 )
             }
             val mixActividades = (actividadesAlertas + actividadesReservas).sortedByDescending { it.titulo }.take(5)
 
-            // USAMOS LAS RESERVAS FILTRADAS PARA LA ESTADÃ STICA PRINCIPAL?
+            // USAMOS LAS RESERVAS FILTRADAS PARA LA ESTADÍSTICA PRINCIPAL?
             // "Citas Hoy" suele ser global. "Pacientes" global. 
             // Quizas solo afecte al grafico? O a "Citas en Periodo"?
-            // Por ahora, stats generales son globales, pero podrÃ­amos aÃ±adir un campo "citasFiltradas"
+            // Por ahora, stats generales son globales, pero podríamos añadir un campo "citasFiltradas"
             // Pero Dashboard pule citasHoy. Vamos a devolver stats globales pero el grafico podria variar?
-            // El usuario pidiÃ³ filtros. Lo lÃ³gico es que "Citas Hoy" cambie a "Citas Periodo"
+            // El usuario pidió filtros. Lo lógico es que "Citas Hoy" cambie a "Citas Periodo"
             
             // Ajustamos 'citasHoy' para que refleje el conteo del periodo seleccionado si queremos reactividad
             val conteoPeriodo = reservasFiltradas.size
@@ -160,9 +160,9 @@ class AdminRepository @Inject constructor(
             DashboardAdminStats(
                 totalUsuarios = pacientes.size,
                 totalDoctores = doctores.size,
-                citasHoy = citasHoyCount, // Mantenemos "Hoy" real por consistencia con etiqueta, o cambiamos semÃ¡ntica?
+                citasHoy = citasHoyCount, // Mantenemos "Hoy" real por consistencia con etiqueta, o cambiamos semántica?
                 // Mejor: Enviamos 'citasHoy' real para la tarjeta y usamos otro campo para el grafico si hiciera falta.
-                // PERO, si el usuario filtra por "Mes", esperarÃ­a ver el de mes?
+                // PERO, si el usuario filtra por "Mes", esperaría ver el de mes?
                 // La UI dice "Citas Hoy". Vamos a dejarlo como HOY real.
                 alertasActivas = alertasCount,
                 actividadesRecientes = mixActividades,
@@ -254,7 +254,7 @@ class AdminRepository @Inject constructor(
                 }
             }
 
-            // 3. Crear DÃ­as Laborables (si existe)
+            // 3. Crear Días Laborables (si existe)
             var diasId: Int? = null
             if (dias != null) {
                 val respDias = apiService.crearDiasLaborables(dias)
@@ -270,13 +270,13 @@ class AdminRepository @Inject constructor(
                     diasLaborablesEmpleadoId = diasId,
                     salaLactanciaId = salaId,
                     // Reenviamos datos obligatorios si el PUT lo requiere, o solo los cambios.
-                    // Asumimos que el PUT actualiza selectivamente segÃºn el DTO
+                    // Asumimos que el PUT actualiza selectivamente según el DTO
                     cedula = request.cedula // A veces necesario para identificar
                 )
-                // OJO: nuevoEmpleado.id podrÃ­a ser Long, verificar DTO. Api espera Int
+                // OJO: nuevoEmpleado.id podría ser Long, verificar DTO. Api espera Int
                 val respUpdate = apiService.actualizarEmpleado(nuevoEmpleado.id.toInt(), updateDto)
                 if (!respUpdate.isSuccessful) {
-                    return Result.failure(Exception("Creado, pero fallÃ³ vinculaciÃ³n: ${respUpdate.message()}"))
+                    return Result.failure(Exception("Creado, pero falló vinculación: ${respUpdate.message()}"))
                 }
             }
             Result.success(true)
@@ -308,7 +308,7 @@ class AdminRepository @Inject constructor(
 
             // Combinamos los datos personales con los nuevos IDs vinculados
             val updateDto = datosPersonales.copy(
-                horarioEmpleadoId = horarioId ?: datosPersonales.horarioEmpleadoId, // Usamos el nuevo o conservamos el existente si se pasÃ³
+                horarioEmpleadoId = horarioId ?: datosPersonales.horarioEmpleadoId, // Usamos el nuevo o conservamos el existente si se pasó
                 diasLaborablesEmpleadoId = diasId ?: datosPersonales.diasLaborablesEmpleadoId,
                 salaLactanciaId = salaId ?: datosPersonales.salaLactanciaId
             )

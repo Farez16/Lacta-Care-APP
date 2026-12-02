@@ -241,7 +241,7 @@ fun RefriVisualCardPremium(
 
                     OutlinedTextField(
                         value = capacidad, onValueChange = { capacidad = it },
-                        label = { Text("Capacidad Max (Lt)") },
+                        label = { Text("Capacidad máx. (L)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),

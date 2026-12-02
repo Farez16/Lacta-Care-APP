@@ -35,7 +35,7 @@ data class CrearEmpleadoUiState(
     // --- PASO 3: HORARIO ---
     val horaInicio: String = "08:00",
     val horaFin: String = "17:00",
-    // DÃ­as Laborables
+    // Días Laborables
     val lunes: Boolean = true,
     val martes: Boolean = true,
     val miercoles: Boolean = true,
@@ -65,12 +65,12 @@ class CrearEmpleadoViewModel @Inject constructor(
             // Cargar Salas
             val salasResult = lactariosRepository.obtenerSalas()
             // Roles (Simulados o endpoint pendiente, por ahora hardcoded si no hay endpoint)
-            // Asumiremos lista estÃ¡tica por ahora si no hay endpoint claro, pero adminRepository deberÃ­a tenerlo
-            // En ApiService agreguÃ© "obtenerRoles", pero no Repository. 
-            // Para no bloquear, usarÃ© constantes, o implementarÃ© despuÃ©s.
-            // USARÃ© constantes por ahora para simplificar la UI: 1=ADMIN, 2=MEDICO, etc.
+            // Asumiremos lista estática por ahora si no hay endpoint claro, pero adminRepository debería tenerlo
+            // En ApiService agregué "obtenerRoles", pero no Repository. 
+            // Para no bloquear, usaré constantes, o implementaré después.
+            // USARé constantes por ahora para simplificar la UI: 1=ADMIN, 2=MEDICO, etc.
             val rolesFake = listOf(
-                RolDto(2, "MEDICO", "MÃ©dico del sistema"),
+                RolDto(2, "MEDICO", "Médico del sistema"),
                 RolDto(1, "ADMINISTRADOR", "Administrador del sistema")
             )
 

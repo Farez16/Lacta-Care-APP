@@ -48,7 +48,7 @@ class PdfService(private val context: Context) {
             }
         }
 
-        // TÃ­tulo
+        // Título
         paint.color = colorDark
         paint.textSize = 24f
         paint.isFakeBoldText = true
@@ -67,19 +67,19 @@ class PdfService(private val context: Context) {
         val fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd 'de' MMMM yyyy, HH:mm"))
         canvas.drawText("Generado el: $fecha", 545f, y, paint)
 
-        // LÃ­nea Separadora
+        // Línea Separadora
         y += 30f
         paint.color = colorPrimary
         paint.strokeWidth = 2f
         canvas.drawLine(50f, y, 545f, y, paint)
         paint.textAlign = Paint.Align.LEFT
 
-        // --- RESUMEN ESTADÃ STICO (TABLA) ---
+        // --- RESUMEN ESTADÍSTICO (TABLA) ---
         y += 40f
         paint.color = colorDark
         paint.textSize = 16f
         paint.isFakeBoldText = true
-        canvas.drawText("Resumen EstadÃ­stico", 50f, y, paint)
+        canvas.drawText("Resumen Estadístico", 50f, y, paint)
 
         y += 20f
         // Headers Tabla
@@ -91,7 +91,7 @@ class PdfService(private val context: Context) {
         paint.isFakeBoldText = true
         val col1 = 60f
         val col2 = 300f
-        canvas.drawText("MÃ©trica", col1, y + 20f, paint)
+        canvas.drawText("Métrica", col1, y + 20f, paint)
         canvas.drawText("Valor", col2, y + 20f, paint)
 
         y += 30f
@@ -188,7 +188,7 @@ class PdfService(private val context: Context) {
         canvas.drawLine(50f, footerY, 545f, footerY, paint)
         paint.textSize = 10f
         paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("Documento generado automÃ¡ticamente por LactaCare App", 297f, footerY + 20f, paint)
+        canvas.drawText("Documento generado automáticamente por LactaCare App", 297f, footerY + 20f, paint)
 
         pdfDocument.finishPage(page)
 

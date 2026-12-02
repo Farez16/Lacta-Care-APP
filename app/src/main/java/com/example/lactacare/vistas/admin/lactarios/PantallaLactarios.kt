@@ -200,7 +200,7 @@ fun ItemSalaLactanciaPremium(
                     Icon(Icons.Default.Map, null, modifier = Modifier.size(16.dp), tint = primaryColor)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Ubicación Georeferenciada", 
+                        text = "Ubicación Georreferenciada", 
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.Gray
                     )

@@ -54,7 +54,7 @@ fun DashboardAdmin(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // 0. Header InstituciÃ³n (MÃ³dulo Nuevo)
+        // 0. Header Institución (Módulo Nuevo)
         item {
             stats.institucion?.let { inst ->
                 Card(
@@ -82,13 +82,13 @@ fun DashboardAdmin(
                         if (logoBitmap != null) {
                             androidx.compose.foundation.Image(
                                 bitmap = logoBitmap,
-                                contentDescription = "Logo InstituciÃ³n",
+                                contentDescription = "Logo Institución",
                                 modifier = Modifier.size(60.dp).clip(RoundedCornerShape(8.dp)),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
                             )
                             Spacer(Modifier.width(16.dp))
                         } else {
-                            // Si falla la decodificaciÃ³n o no hay logo, mostramos icono default
+                            // Si falla la decodificación o no hay logo, mostramos icono default
                             Icon(Icons.Outlined.Business, null, tint = NeonPrimary, modifier = Modifier.size(40.dp))
                             Spacer(Modifier.width(16.dp))
                         }
@@ -158,7 +158,7 @@ fun DashboardAdmin(
                         Text("Panel de Control", color = OliveTextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif)
                         Text("Resumen en tiempo real", color = OliveTextSecondary, fontSize = 14.sp)
                         
-                        // MÃ©trica de Crecimiento
+                        // Métrica de Crecimiento
                         stats.crecimientoCitas?.let { crecimiento ->
                             Spacer(Modifier.height(16.dp))
                             Surface(
