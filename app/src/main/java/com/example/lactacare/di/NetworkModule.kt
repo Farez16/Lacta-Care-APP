@@ -1,7 +1,7 @@
 package com.example.lactacare.di
 
 import android.content.Context
-import com.example.lactacare.R
+import com.example.lactacare.BuildConfig
 import com.example.lactacare.datos.network.AuthApiService
 import com.example.lactacare.datos.network.ApiService // <--- IMPORTANTE: Importamos el nuevo servicio
 import com.example.lactacare.datos.network.DocumentosApiService // <--- NUEVO
@@ -47,7 +47,8 @@ object NetworkModule {
         okHttpClient: OkHttpClient,
         @ApplicationContext context: Context
     ): Retrofit {
-        val baseUrl = context.getString(R.string.backend_url)
+        // Configurable en local.properties (BACKEND_URL); Retrofit exige la barra final
+        val baseUrl = BuildConfig.BACKEND_URL.let { if (it.endsWith("/")) it else "$it/" }
 
         return Retrofit.Builder()
             .baseUrl(baseUrl)
@@ -81,12 +82,16 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideGoogleSignInClient(@ApplicationContext context: Context): GoogleSignInClient {
-        val webClientId = context.getString(R.string.web_client_id)
+        // Configurable en local.properties (WEB_CLIENT_ID). Sin él no se pide el ID Token
+        // y el login con Google responde con un error controlado.
+        val webClientId = BuildConfig.WEB_CLIENT_ID
 
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(webClientId)
+        val builder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
-            .build()
+        if (webClientId.isNotBlank()) {
+            builder.requestIdToken(webClientId)
+        }
+        val gso = builder.build()
 
         return GoogleSignIn.getClient(context, gso)
     }

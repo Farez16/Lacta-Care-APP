@@ -18,6 +18,18 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// Configuración local: local.properties (no se versiona), propiedad de Gradle o variable de entorno
+val propiedadesLocales = java.util.Properties().apply {
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+
+fun configuracion(nombre: String, porDefecto: String): String =
+    propiedadesLocales.getProperty(nombre)
+        ?: (project.findProperty(nombre) as String?)
+        ?: System.getenv(nombre)
+        ?: porDefecto
+
 android {
     namespace = "com.example.lactacare"
     compileSdk = 35
@@ -30,10 +42,16 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // URL del backend (por defecto, el host desde el emulador de Android)
+        buildConfigField("String", "BACKEND_URL", "\"${configuracion("BACKEND_URL", "http://10.0.2.2:8080/")}\"")
+        // ID de cliente OAuth web para el login con Google (vacío = login con Google desactivado)
+        buildConfigField("String", "WEB_CLIENT_ID", "\"${configuracion("WEB_CLIENT_ID", "")}\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     buildTypes {
