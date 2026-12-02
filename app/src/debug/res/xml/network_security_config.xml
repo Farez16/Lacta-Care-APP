@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Solo para compilaciones debug: permite HTTP para probar en un celular real
+    con el backend en una IP de la red local (BACKEND_URL en local.properties).
+    Las compilaciones release usan src/main/res/xml/network_security_config.xml (solo HTTPS).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
